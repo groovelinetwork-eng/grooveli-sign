@@ -1,0 +1,12 @@
+{
+  "id": "sample-test-document",
+  "title": "Sample Undertaking (Test Document)",
+  "pdfUrl": "/documents/sample-test-document.pdf",
+  "isSample": true,
+  "fields": [
+    { "id": "photo", "label": "Passport photograph", "source": "photo", "page": 1, "x": 430, "y": 600, "width": 110, "height": 140 },
+    { "id": "signature", "label": "Signature", "source": "signature", "page": 2, "x": 72, "y": 230, "width": 240, "height": 80 },
+    { "id": "full-name", "label": "Full name", "source": "fullName", "page": 2, "x": 72, "y": 170, "width": 240, "height": 20 },
+    { "id": "signed-date", "label": "Date signed", "source": "signedDate", "page": 2, "x": 340, "y": 170, "width": 180, "height": 20 }
+  ]
+}

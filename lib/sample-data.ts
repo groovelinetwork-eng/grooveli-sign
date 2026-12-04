@@ -54,11 +54,11 @@ export function getSampleStats(candidates: SampleCandidate[] = sampleCandidates)
 
 /** Placeholder document shown on the candidate signing demo. */
 export const sampleDocument = {
-  title: "Candidate Undertaking",
+  title: "Sample Undertaking (Test Document)",
   issuer: "Grooveli Network",
   reference: "GS-DEMO-0001",
-  pages: "Sample",
+  pages: "3",
   dueLabel: "Sample due date",
   summary:
-    "Please read the undertaking carefully. You'll then upload a passport photograph, add your signature and confirm your consent.",
+    "Please read the document carefully. You'll then upload a passport photograph, add your signature and confirm your consent. This is a generated test document, not a real undertaking.",
 };

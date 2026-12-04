@@ -4,13 +4,30 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AlertIcon, ArrowRightIcon, ShieldIcon } from "@/components/ui/icons";
+import { AlertIcon, ArrowRightIcon, DocumentIcon, DownloadIcon, ShieldIcon } from "@/components/ui/icons";
 import { PhotoUpload } from "@/components/signing/photo-upload";
 import { SignaturePad } from "@/components/signing/signature-pad";
 import { cn } from "@/lib/utils";
 
 type FieldKey = "fullName" | "photo" | "signature" | "consent";
 type Errors = Partial<Record<FieldKey, string>>;
+
+const ALL_FIELDS: FieldKey[] = ["fullName", "photo", "signature", "consent"];
+// Consent is about submitting, so a test PDF can be generated without it.
+const TEST_PDF_FIELDS: FieldKey[] = ["fullName", "photo", "signature"];
+
+export type SigningValues = { fullName: string; photo: File; signature: string };
+
+type Props = {
+  successHref: string;
+  /** Builds a completed test PDF from the candidate's inputs. Throws with a readable message on failure. */
+  onGenerateTestPdf?: (values: SigningValues) => Promise<void>;
+  /** True when a test PDF for the current inputs is ready to download. */
+  hasTestPdf?: boolean;
+  onDownloadTestPdf?: () => void;
+  /** Called whenever the candidate changes an input. */
+  onValuesChange?: () => void;
+};
 
 const FIELD_IDS: Record<FieldKey, string> = {
   fullName: "full-name",
@@ -39,7 +56,7 @@ function Step({ number, title, children, htmlFor }: { number: number; title: str
  * Checks each step in the browser, then moves to the confirmation page.
  * Nothing is sent or stored in this milestone.
  */
-export function SigningForm({ successHref }: { successHref: string }) {
+export function SigningForm({ successHref, onGenerateTestPdf, hasTestPdf, onDownloadTestPdf, onValuesChange }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -49,33 +66,59 @@ export function SigningForm({ successHref }: { successHref: string }) {
   const [signature, setSignature] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [attempted, setAttempted] = useState(false);
+  // Which fields the last attempt (submit or test PDF) required; null before any attempt.
+  const [checkedFields, setCheckedFields] = useState<FieldKey[] | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [testPdfMessage, setTestPdfMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
-  function validate(values = { fullName, photo, signature, consent }): Errors {
+  function validate(fields: FieldKey[], values = { fullName, photo, signature, consent }): Errors {
     const next: Errors = {};
-    if (values.fullName.trim().length < 2) next.fullName = "Enter your full legal name.";
-    if (!values.photo) next.photo = "Upload a passport photograph.";
-    if (!values.signature) next.signature = "Add your signature in the box.";
-    if (!values.consent) next.consent = "Tick the box to confirm your consent.";
+    if (fields.includes("fullName") && values.fullName.trim().length < 2) next.fullName = "Enter your full legal name.";
+    if (fields.includes("photo") && !values.photo) next.photo = "Upload a passport photograph.";
+    if (fields.includes("signature") && !values.signature) next.signature = "Add your signature in the box.";
+    if (fields.includes("consent") && !values.consent) next.consent = "Tick the box to confirm your consent.";
     return next;
   }
 
-  // After the first submit attempt, update messages as the candidate fixes things.
+  // After the first attempt, update messages as the candidate fixes things.
   function revalidate(patch: Partial<{ fullName: string; photo: File | null; signature: string | null; consent: boolean }>) {
-    if (attempted) setErrors(validate({ fullName, photo, signature, consent, ...patch }));
+    if (checkedFields) setErrors(validate(checkedFields, { fullName, photo, signature, consent, ...patch }));
+    setTestPdfMessage(null);
+    onValuesChange?.();
+  }
+
+  function check(fields: FieldKey[]): boolean {
+    setCheckedFields(fields);
+    const found = validate(fields);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return false;
+    }
+    return true;
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setAttempted(true);
-    const found = validate();
-    setErrors(found);
-    if (Object.keys(found).length > 0) {
-      requestAnimationFrame(() => summaryRef.current?.focus());
-      return;
-    }
+    if (!check(ALL_FIELDS)) return;
     // Demo only: no data leaves the browser.
     startTransition(() => router.push(successHref));
+  }
+
+  async function handleGenerateTestPdf() {
+    if (!onGenerateTestPdf || !check(TEST_PDF_FIELDS)) return;
+    setGenerating(true);
+    setTestPdfMessage(null);
+    try {
+      await onGenerateTestPdf({ fullName: fullName.trim(), photo: photo!, signature: signature! });
+      setTestPdfMessage({ tone: "success", text: "Test PDF created. It's now shown in the document viewer." });
+    } catch (error) {
+      console.error(error);
+      const detail = error instanceof Error ? error.message : "";
+      setTestPdfMessage({ tone: "error", text: `The test PDF couldn't be created. ${detail}`.trim() });
+    } finally {
+      setGenerating(false);
+    }
   }
 
   const errorEntries = Object.entries(errors) as [FieldKey, string][];
@@ -201,6 +244,26 @@ export function SigningForm({ successHref }: { successHref: string }) {
         </Step>
 
         <div className="border-t border-zinc-100 bg-zinc-50/60 px-5 py-5 sm:px-6">
+          {onGenerateTestPdf && (
+            <div className="mb-4 space-y-2 border-b border-dashed border-zinc-200 pb-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Testing</p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button variant="secondary" className="flex-1" onClick={handleGenerateTestPdf} disabled={generating}>
+                  <DocumentIcon className="size-4" />
+                  {generating ? "Creating test PDF…" : "Generate test PDF"}
+                </Button>
+                {hasTestPdf && (
+                  <Button variant="secondary" className="flex-1" onClick={onDownloadTestPdf}>
+                    <DownloadIcon className="size-4" />
+                    Download test PDF
+                  </Button>
+                )}
+              </div>
+              <p role="status" aria-live="polite" className={cn("text-xs", testPdfMessage?.tone === "error" ? "text-rose-700" : "text-zinc-500")}>
+                {testPdfMessage?.text ?? "Places your photo, signature, name and today's date on the document, in your browser only."}
+              </p>
+            </div>
+          )}
           <Button type="submit" size="lg" className="w-full" disabled={isPending}>
             {isPending ? "Submitting…" : "Submit signed undertaking"}
             {!isPending && <ArrowRightIcon className="size-5" />}
