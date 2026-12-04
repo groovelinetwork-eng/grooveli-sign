@@ -16,11 +16,14 @@ Each file in `migrations/` matches a migration recorded in Supabase.
 
 To remove access: `delete from public.hr_users where email = 'person@example.com';`
 
-## Automatic clean-up
+## Automatic clean-up (retention)
 
-The app removes, in the background (at most every 10 minutes, when someone uploads or HR opens the dashboard):
+The app applies these rules in the background (at most every 10 minutes, when someone uploads or HR opens the
+dashboard). The periods live in `lib/signing/cleanup.ts` and must match the privacy notice (`app/privacy/page.tsx`).
 
-- uploaded PDFs that were never submitted, and files from submissions that failed part-way, after 24 hours
-  (listed by `public.abandoned_document_paths`, deleted through the Storage API)
+- Uploaded PDFs never submitted, and files from submissions that failed part-way: deleted after 24 hours
+  (`public.abandoned_document_paths`).
+- Signed submissions: files and record deleted 2 years after signing (`public.expired_submissions`).
+- `request_log` (abuse protection): entries deleted after 24 months.
 
-Signed submissions and the `request_log` are never removed by the clean-up.
+Files are always deleted through the Storage API, never by deleting rows in `storage.objects`.

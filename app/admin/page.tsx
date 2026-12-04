@@ -7,7 +7,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AlertIcon, CheckCircleIcon, ClockIcon, DocumentIcon } from "@/components/ui/icons";
 import { requireHr } from "@/lib/auth/hr";
-import { formatLondon, getDashboardData } from "@/lib/hr/submissions";
+import { getDashboardData } from "@/lib/hr/submissions";
+import { formatLagos } from "@/lib/time";
 
 export default function AdminOverviewPage({ searchParams }: PageProps<"/admin">) {
   return (
@@ -49,7 +50,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
   }
 
   const { stats, recent, results, query, limit } = data;
-  const rows = results.map((r) => ({ ...r, signedAtLabel: formatLondon(r.signedAt) }));
+  const rows = results.map((r) => ({ ...r, signedAtLabel: formatLagos(r.signedAt) }));
 
   return (
     <>
@@ -60,11 +61,11 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
       <section aria-label="Overview statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total submissions" value={stats.total} hint="All signed documents" icon={DocumentIcon} tone="brand" />
         <StatCard label="Last 7 days" value={stats.last7Days} hint="Submitted this week" icon={CheckCircleIcon} tone="emerald" />
-        <StatCard label="Today" value={stats.today} hint="Since midnight (London)" icon={ClockIcon} tone="accent" />
+        <StatCard label="Today" value={stats.today} hint="Since midnight (Lagos)" icon={ClockIcon} tone="accent" />
         <StatCard
           label="Latest submission"
-          value={stats.latestAt ? formatLondon(stats.latestAt, "short").split(",")[0] : "–"}
-          hint={stats.latestAt ? formatLondon(stats.latestAt, "long") : "No submissions yet"}
+          value={stats.latestAt ? formatLagos(stats.latestAt, "short").split(",")[0] : "–"}
+          hint={stats.latestAt ? formatLagos(stats.latestAt, "long") : "No submissions yet"}
           icon={ClockIcon}
           tone="amber"
         />
@@ -100,7 +101,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
             id: r.id,
             name: r.candidateName,
             action: `signed ${r.documentName}`,
-            timeLabel: formatLondon(r.signedAt),
+            timeLabel: formatLagos(r.signedAt),
           }))}
         />
       </div>

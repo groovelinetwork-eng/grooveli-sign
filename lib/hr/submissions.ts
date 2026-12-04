@@ -2,6 +2,7 @@ import "server-only";
 import { requireHr } from "@/lib/auth/hr";
 import { scheduleCleanup } from "@/lib/signing/cleanup";
 import { createUserClient } from "@/lib/supabase/server";
+import { startOfLagosDay } from "@/lib/time";
 
 /** What the dashboard is allowed to see about a submission (no IP hash or user agent). */
 export type SubmissionSummary = {
@@ -47,16 +48,6 @@ export function cleanQuery(raw: string | undefined) {
   return (raw ?? "").replace(/[,()*%\\:"']/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 }
 
-/** Start of "today" in London, as a UTC timestamp. */
-function startOfLondonDay(now = new Date()) {
-  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  const offset = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", timeZoneName: "shortOffset" })
-    .formatToParts(now)
-    .find((p) => p.type === "timeZoneName")?.value; // "GMT" or "GMT+1"
-  const hours = Number(offset?.replace("GMT", "") || 0);
-  return new Date(Date.parse(`${date}T00:00:00Z`) - hours * 3600_000).toISOString();
-}
-
 export async function getDashboardData(rawQuery?: string): Promise<DashboardData> {
   await requireHr();
   scheduleCleanup();
@@ -79,7 +70,7 @@ export async function getDashboardData(rawQuery?: string): Promise<DashboardData
   const [total, last7, today, recent, results] = await Promise.all([
     count(),
     count(since7),
-    count(startOfLondonDay()),
+    count(startOfLagosDay()),
     db.from("submissions").select(COLUMNS).order("signed_at", { ascending: false }).limit(6),
     list,
   ]);
@@ -98,11 +89,4 @@ export async function getDashboardData(rawQuery?: string): Promise<DashboardData
     query,
     limit: LIST_LIMIT,
   };
-}
-
-export function formatLondon(iso: string, style: "short" | "long" = "short") {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/London",
-    ...(style === "short" ? { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" } : { dateStyle: "long", timeStyle: "short" }),
-  }).format(new Date(iso));
 }

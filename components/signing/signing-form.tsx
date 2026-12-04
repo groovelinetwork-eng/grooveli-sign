@@ -31,6 +31,8 @@ type Props = {
   submittingLabel?: string;
   /** Small reassurance text under the Submit button. */
   footerNote?: string;
+  /** Link to the privacy notice, shown under the consent box. */
+  privacyHref?: string;
   /** Builds a completed test PDF from the candidate's inputs. Throws with a readable message on failure. */
   onGenerateTestPdf?: (values: SigningValues) => Promise<void>;
   /** True when a test PDF for the current inputs is ready to download. */
@@ -72,6 +74,7 @@ export function SigningForm({
   onSubmit,
   submittingLabel = "Submitting…",
   footerNote = "Demo version: your details stay on this device and are not sent or stored.",
+  privacyHref,
   onGenerateTestPdf,
   hasTestPdf,
   onDownloadTestPdf,
@@ -275,6 +278,15 @@ export function SigningForm({
           </div>
           {errors.consent && (
             <p id="consent-error" className="mt-2 text-sm text-rose-700">{errors.consent}</p>
+          )}
+          {privacyHref && (
+            <p className="mt-2 text-xs text-zinc-500">
+              How we use and protect your information:{" "}
+              <a href={privacyHref} target="_blank" className="font-medium text-brand-700 underline underline-offset-2">
+                privacy notice
+              </a>{" "}
+              (opens in a new tab, so you won&apos;t lose your progress).
+            </p>
           )}
         </Step>
 

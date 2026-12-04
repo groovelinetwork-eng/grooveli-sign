@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ShieldIcon } from "@/components/ui/icons";
+import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 
 export const metadata: Metadata = {
@@ -25,7 +26,10 @@ export default function SignLayout({ children }: LayoutProps<"/sign">) {
       </main>
 
       <footer className="border-t border-zinc-200/80 px-4 py-6 text-center text-xs text-zinc-500">
-        Grooveli Sign · a Grooveli Network service. Need help? Contact the HR team who sent you this link.
+        Grooveli Sign · a Grooveli Network service. Need help? Contact the HR team who sent you this link. ·{" "}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-brand-700">
+          Privacy notice
+        </Link>
       </footer>
     </div>
   );

@@ -115,6 +115,7 @@ export function SignPortal() {
         <SigningForm
           onSubmit={submit}
           submittingLabel={progress}
+          privacyHref="/privacy"
           footerNote="When you submit, your document, name, photograph and signature are sent securely to Grooveli Network. A signature page is added to the end of your document."
         />
       </div>

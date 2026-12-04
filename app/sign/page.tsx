@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SignPortal } from "@/components/signing/sign-portal";
 import { FullLogo } from "@/components/ui/logo";
+import { SIGNED_RETENTION_YEARS } from "@/lib/signing/cleanup";
 
 export const metadata: Metadata = {
   title: "Sign a document",
@@ -22,9 +24,12 @@ export default function SignPage() {
           the document. They are stored securely and can only be viewed by authorised HR staff. A document you upload
           but don&apos;t submit is deleted automatically within a day.
         </p>
-        <p className="mt-1 font-medium text-amber-800">
-          [Placeholder: the full privacy notice, including how long records are kept and your rights, must be added
-          before launch.]
+        <p className="mt-1">
+          Signed documents are kept for {SIGNED_RETENTION_YEARS} years, then deleted. Read our{" "}
+          <Link href="/privacy" target="_blank" className="font-medium text-brand-700 underline underline-offset-2">
+            privacy notice
+          </Link>{" "}
+          to learn more, including your rights.
         </p>
       </section>
     </div>

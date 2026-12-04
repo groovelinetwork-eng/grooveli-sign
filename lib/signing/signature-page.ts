@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { fitInside } from "@/lib/pdf/placement";
+import { formatLagos, TIME_ZONE_LABEL } from "@/lib/time";
 
 export interface SignaturePageDetails {
   reference: string;
@@ -54,12 +55,10 @@ export async function appendSignaturePage(pdf: PDFDocument, d: SignaturePageDeta
   // Document details
   y -= 14;
   y = sectionTitle(page, "Document", y, bold);
-  const london = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/London", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
-  }).format(d.signedAt);
+  const local = `${formatLagos(d.signedAt, "seconds")} (${TIME_ZONE_LABEL})`;
   y = row(page, "Document", d.documentName, y, font, bold, contentWidth);
   y = row(page, "Original pages", String(d.originalPages), y, font, bold, contentWidth);
-  y = row(page, "Signed", london, y, font, bold, contentWidth);
+  y = row(page, "Signed", local, y, font, bold, contentWidth);
   y = row(page, "Signed (UTC)", d.signedAt.toISOString(), y, font, bold, contentWidth);
   // Fingerprint in a fixed-width font, split over two lines
   page.drawText("Original document fingerprint (SHA-256)", { x: M, y, size: 8.5, font, color: MUTED });
