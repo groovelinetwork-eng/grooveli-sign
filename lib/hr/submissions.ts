@@ -1,5 +1,6 @@
 import "server-only";
 import { requireHr } from "@/lib/auth/hr";
+import { scheduleCleanup } from "@/lib/signing/cleanup";
 import { createUserClient } from "@/lib/supabase/server";
 
 /** What the dashboard is allowed to see about a submission (no IP hash or user agent). */
@@ -58,6 +59,7 @@ function startOfLondonDay(now = new Date()) {
 
 export async function getDashboardData(rawQuery?: string): Promise<DashboardData> {
   await requireHr();
+  scheduleCleanup();
   const db = await createUserClient(); // row-level security limits this to HR users
   const query = cleanQuery(rawQuery);
   const since7 = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();

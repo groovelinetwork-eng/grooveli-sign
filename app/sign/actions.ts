@@ -13,6 +13,7 @@ import {
   NAME_MAX,
   NAME_MIN,
 } from "@/lib/signing/rules";
+import { scheduleCleanup } from "@/lib/signing/cleanup";
 import { appendSignaturePage } from "@/lib/signing/signature-page";
 import { DOCUMENTS_BUCKET, getAdminClient } from "@/lib/supabase/admin";
 
@@ -74,6 +75,7 @@ export async function requestUpload(input: {
       return { ok: false, error: "Too many uploads from your connection. Please try again in an hour." };
     }
     const submissionId = randomUUID();
+    scheduleCleanup();
     const path = incomingPath(submissionId);
     const { data, error } = await getAdminClient().storage.from(DOCUMENTS_BUCKET).createSignedUploadUrl(path);
     if (error || !data) throw error ?? new Error("No upload URL");
@@ -200,7 +202,8 @@ export async function submitSignature(form: FormData): Promise<SubmitResult> {
       user_agent: userAgent,
     });
     if (insertError) {
-      await storage.remove([signedPath]); // don't leave a signed file without a record
+      // Don't leave files without a record (the clean-up would also catch them later).
+      await storage.remove([signedPath, originalPath]);
       throw insertError;
     }
 
