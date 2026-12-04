@@ -13,6 +13,7 @@ import {
   UsersIcon,
 } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
+import { signOut } from "@/app/login/actions";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -75,7 +76,15 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="mt-auto rounded-xl border border-white/10 bg-white/5 p-4">
         <p className="text-xs font-medium text-white">Grooveli Network</p>
-        <p className="mt-0.5 text-xs text-brand-200/70">HR workspace · demo</p>
+        <p className="mt-0.5 text-xs text-brand-200/70">HR workspace</p>
+        <form action={signOut} className="mt-3">
+          <button
+            type="submit"
+            className="w-full rounded-lg border border-white/15 px-3 py-2 text-xs font-medium text-brand-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-accent-400"
+          >
+            Sign out
+          </button>
+        </form>
       </div>
     </nav>
   );

@@ -1,16 +1,19 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /** The Grooveli Sign mark: a signature stroke on a purple-to-blue tile. */
 export function LogoMark({ className }: { className?: string }) {
+  // Unique per logo: a shared id breaks when the first copy on the page is hidden.
+  const gradientId = `gs-mark-${useId()}`;
   return (
     <svg viewBox="0 0 32 32" className={cn("size-8 shrink-0", className)} aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="gs-mark" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
           <stop stopColor="#46287f" />
           <stop offset="1" stopColor="#4f6ef7" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="8" fill="url(#gs-mark)" />
+      <rect width="32" height="32" rx="8" fill={`url(#${gradientId})`} />
       <path
         d="M8 20c2.2-6.5 4.6-9.5 6.2-9 1.8.6-.8 7.4.6 7.8 1.3.4 2.6-3.6 4-3.4 1.2.2.6 2.8 1.8 2.9.9.1 1.7-.9 3.4-1.3"
         fill="none"
