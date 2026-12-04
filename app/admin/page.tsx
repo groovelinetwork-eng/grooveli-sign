@@ -70,8 +70,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
         />
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
+      <div className="grid grid-cols-1 gap-6 2xl:grid-cols-3">
+        <div className="min-w-0 2xl:col-span-2">
           <SubmissionsTable
             rows={rows}
             title={query ? `Results for "${query}"` : "Submissions"}

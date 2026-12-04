@@ -115,9 +115,9 @@ export function SubmissionsTable({
                   <tr key={r.id} className="align-top transition-colors hover:bg-brand-50/40">
                     <td className="px-6 py-3.5">
                       <p className="font-medium text-brand-950">{r.candidateName}</p>
-                      <p className="font-mono text-xs text-zinc-500">{r.reference}</p>
+                      <p className="whitespace-nowrap font-mono text-xs text-zinc-500">{r.reference}</p>
                     </td>
-                    <td className="max-w-64 px-4 py-3.5">
+                    <td className="max-w-80 px-4 py-3.5">
                       <p className="truncate text-zinc-700" title={r.documentName}>
                         {r.documentName}
                       </p>

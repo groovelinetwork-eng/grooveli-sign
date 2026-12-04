@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SignPortal } from "@/components/signing/sign-portal";
+import { FullLogo } from "@/components/ui/logo";
 
 export const metadata: Metadata = {
   title: "Sign a document",
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
 export default function SignPage() {
   return (
     <div className="space-y-6">
+      <div className="flex justify-center pt-1 sm:pt-2">
+        <FullLogo className="w-32 sm:w-40" />
+      </div>
       <SignPortal />
       <section aria-labelledby="privacy-title" className="mx-auto max-w-3xl rounded-xl border border-zinc-200 bg-white/70 px-5 py-4 text-xs leading-5 text-zinc-600">
         <h2 id="privacy-title" className="font-semibold text-brand-950">

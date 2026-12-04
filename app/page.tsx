@@ -12,14 +12,14 @@ export default function Home() {
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
         <p className="rounded-full border border-brand-200 bg-white/70 px-3 py-1 text-xs font-medium text-brand-700">
-          Early preview · sample data only
+          For Grooveli Network candidates and HR
         </p>
         <h1 className="mt-6 text-4xl font-semibold tracking-tight text-brand-950 sm:text-5xl">
           Candidate undertakings, <span className="bg-linear-to-r from-brand-700 to-accent-500 bg-clip-text text-transparent">signed with ease</span>
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-8 text-zinc-600">
-          Send undertakings to candidates, collect a passport photograph and handwritten signature, and track every
-          submission in one place.
+          Candidates upload the document they&apos;ve been asked to sign, add a passport photograph and signature, and
+          submit. HR can view and download every signed document in one place.
         </p>
         <div className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <ButtonLink href="/admin" size="lg">
