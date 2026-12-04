@@ -26,8 +26,8 @@ export default function Home() {
             Open HR dashboard
             <ArrowRightIcon className="size-5" />
           </ButtonLink>
-          <ButtonLink href="/sign/demo" size="lg" variant="secondary">
-            Try the candidate signing demo
+          <ButtonLink href="/sign" size="lg" variant="secondary">
+            Sign a document
           </ButtonLink>
         </div>
       </main>

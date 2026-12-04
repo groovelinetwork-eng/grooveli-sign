@@ -17,8 +17,8 @@ export default function AdminOverviewPage() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-brand-950 sm:text-3xl">Overview</h1>
           <p className="mt-1 text-sm text-zinc-500">Track undertakings and candidate signatures at a glance.</p>
         </div>
-        <ButtonLink href="/sign/demo" variant="secondary">
-          Preview candidate signing page
+        <ButtonLink href="/sign" variant="secondary">
+          Open candidate signing page
         </ButtonLink>
       </div>
 

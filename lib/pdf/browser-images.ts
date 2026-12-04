@@ -6,10 +6,10 @@
 const MAX_PHOTO_EDGE = 1200; // pixels; plenty for print, keeps the PDF small
 
 /** Converts any browser-readable image (JPG, PNG, WebP) to a resized JPEG. */
-export async function photoToJpeg(file: Blob): Promise<{ bytes: Uint8Array; type: "image/jpeg" }> {
+export async function photoToJpeg(file: Blob, maxEdge = MAX_PHOTO_EDGE): Promise<{ bytes: Uint8Array; type: "image/jpeg" }> {
   const bitmap = await createImageBitmap(file);
   try {
-    const ratio = Math.min(1, MAX_PHOTO_EDGE / Math.max(bitmap.width, bitmap.height));
+    const ratio = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * ratio);
     canvas.height = Math.round(bitmap.height * ratio);

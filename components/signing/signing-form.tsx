@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { AlertIcon, ArrowRightIcon, DocumentIcon, DownloadIcon, ShieldIcon } from "@/components/ui/icons";
 import { PhotoUpload } from "@/components/signing/photo-upload";
 import { SignaturePad } from "@/components/signing/signature-pad";
+import { CONSENT_TEXT } from "@/lib/signing/rules";
 import { cn } from "@/lib/utils";
 
 type FieldKey = "fullName" | "photo" | "signature" | "consent";
@@ -19,7 +20,17 @@ const TEST_PDF_FIELDS: FieldKey[] = ["fullName", "photo", "signature"];
 export type SigningValues = { fullName: string; photo: File; signature: string };
 
 type Props = {
-  successHref: string;
+  /** Demo mode: where Submit goes when no onSubmit handler is given. */
+  successHref?: string;
+  /**
+   * Real submission. Receives the checked values; throw an Error with a
+   * candidate-friendly message if it fails.
+   */
+  onSubmit?: (values: SigningValues) => Promise<void>;
+  /** Label shown on the Submit button while onSubmit is running. */
+  submittingLabel?: string;
+  /** Small reassurance text under the Submit button. */
+  footerNote?: string;
   /** Builds a completed test PDF from the candidate's inputs. Throws with a readable message on failure. */
   onGenerateTestPdf?: (values: SigningValues) => Promise<void>;
   /** True when a test PDF for the current inputs is ready to download. */
@@ -52,11 +63,20 @@ function Step({ number, title, children, htmlFor }: { number: number; title: str
 }
 
 /**
- * Candidate signing form (demo).
- * Checks each step in the browser, then moves to the confirmation page.
- * Nothing is sent or stored in this milestone.
+ * Candidate signing form: name, passport photograph, signature and consent.
+ * Checks each step in the browser, then either calls onSubmit (real submission)
+ * or, in demo mode, moves to the demo confirmation page.
  */
-export function SigningForm({ successHref, onGenerateTestPdf, hasTestPdf, onDownloadTestPdf, onValuesChange }: Props) {
+export function SigningForm({
+  successHref,
+  onSubmit,
+  submittingLabel = "Submitting…",
+  footerNote = "Demo version: your details stay on this device and are not sent or stored.",
+  onGenerateTestPdf,
+  hasTestPdf,
+  onDownloadTestPdf,
+  onValuesChange,
+}: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -70,6 +90,8 @@ export function SigningForm({ successHref, onGenerateTestPdf, hasTestPdf, onDown
   const [checkedFields, setCheckedFields] = useState<FieldKey[] | null>(null);
   const [generating, setGenerating] = useState(false);
   const [testPdfMessage, setTestPdfMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   function validate(fields: FieldKey[], values = { fullName, photo, signature, consent }): Errors {
     const next: Errors = {};
@@ -84,6 +106,7 @@ export function SigningForm({ successHref, onGenerateTestPdf, hasTestPdf, onDown
   function revalidate(patch: Partial<{ fullName: string; photo: File | null; signature: string | null; consent: boolean }>) {
     if (checkedFields) setErrors(validate(checkedFields, { fullName, photo, signature, consent, ...patch }));
     setTestPdfMessage(null);
+    setSubmitError(null);
     onValuesChange?.();
   }
 
@@ -98,11 +121,24 @@ export function SigningForm({ successHref, onGenerateTestPdf, hasTestPdf, onDown
     return true;
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!check(ALL_FIELDS)) return;
-    // Demo only: no data leaves the browser.
-    startTransition(() => router.push(successHref));
+    if (submitting || !check(ALL_FIELDS)) return;
+    if (!onSubmit) {
+      // Demo only: no data leaves the browser.
+      if (successHref) startTransition(() => router.push(successHref));
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await onSubmit({ fullName: fullName.trim(), photo: photo!, signature: signature! });
+    } catch (error) {
+      console.error(error);
+      setSubmitError(error instanceof Error && error.message ? error.message : "Your document couldn't be submitted. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function handleGenerateTestPdf() {
@@ -234,8 +270,7 @@ export function SigningForm({ successHref, onGenerateTestPdf, hasTestPdf, onDown
               className="mt-0.5 size-5 shrink-0 cursor-pointer rounded accent-brand-700"
             />
             <label htmlFor={FIELD_IDS.consent} className="cursor-pointer text-sm leading-6 text-zinc-700">
-              I have read and understood this undertaking. I agree that my electronic signature and photograph may be used to
-              confirm my acceptance of it.
+              {CONSENT_TEXT}
             </label>
           </div>
           {errors.consent && (
@@ -264,13 +299,23 @@ export function SigningForm({ successHref, onGenerateTestPdf, hasTestPdf, onDown
               </p>
             </div>
           )}
-          <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-            {isPending ? "Submitting…" : "Submit signed undertaking"}
-            {!isPending && <ArrowRightIcon className="size-5" />}
+          {submitError && (
+            <p role="alert" className="mb-3 flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-sm text-rose-800">
+              <AlertIcon className="mt-0.5 size-4 shrink-0" />
+              {submitError}
+            </p>
+          )}
+          <Button type="submit" size="lg" className="w-full" disabled={isPending || submitting}>
+            {submitting ? submittingLabel : isPending ? "Submitting…" : "Submit signed document"}
+            {submitting || isPending ? (
+              <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+            ) : (
+              <ArrowRightIcon className="size-5" />
+            )}
           </Button>
           <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs text-zinc-500">
             <ShieldIcon className="mt-px size-4 shrink-0 text-brand-500" />
-            Demo version: your details stay on this device and are not sent or stored.
+            {footerNote}
           </p>
         </div>
       </form>
