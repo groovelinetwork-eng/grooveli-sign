@@ -18,8 +18,9 @@ To remove access: `delete from public.hr_users where email = 'person@example.com
 
 ## Automatic clean-up (retention)
 
-The app applies these rules in the background (at most every 10 minutes, when someone uploads or HR opens the
-dashboard). The periods live in `lib/signing/cleanup.ts` and must match the privacy notice (`app/privacy/page.tsx`).
+The app applies these rules every night at 03:00 UTC (Vercel Cron calls `/api/cron/retention` with `CRON_SECRET`,
+see `vercel.json`), and also in the background at most every 10 minutes when someone uploads or HR opens the
+dashboard. The periods live in `lib/signing/cleanup.ts` and must match the privacy notice (`app/privacy/page.tsx`).
 
 - Uploaded PDFs never submitted, and files from submissions that failed part-way: deleted after 24 hours
   (`public.abandoned_document_paths`).
