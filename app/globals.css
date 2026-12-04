@@ -1,26 +1,39 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Grooveli Sign design tokens.
+ * Brand: deep purple primary with subtle blue accents.
+ * Use as Tailwind classes, e.g. bg-brand-700, text-accent-600.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand-50: #f6f4fe;
+  --color-brand-100: #ece8fc;
+  --color-brand-200: #d9d0f8;
+  --color-brand-300: #bcaaf1;
+  --color-brand-400: #9a7de7;
+  --color-brand-500: #7c55d9;
+  --color-brand-600: #6a3fc4;
+  --color-brand-700: #5730a3;
+  --color-brand-800: #46287f;
+  --color-brand-900: #2f1b5c;
+  --color-brand-950: #1d1040;
+
+  --color-accent-50: #eef2ff;
+  --color-accent-100: #e0e7ff;
+  --color-accent-200: #c7d2fe;
+  --color-accent-400: #7b93fa;
+  --color-accent-500: #4f6ef7;
+  --color-accent-600: #3d58e0;
+  --color-accent-700: #3146b5;
+
+  --color-background: #f8f7fb;
+  --color-foreground: #17142a;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
 }
